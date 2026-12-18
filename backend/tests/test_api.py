@@ -89,3 +89,23 @@ def test_task_validation_and_missing_task(client):
 
     missing = client.get("/api/tasks/99999")
     assert missing.status_code == 404
+
+
+def test_chat_ignores_caller_supplied_user_id(client, monkeypatch):
+    from app.routers import chatbot
+
+    captured = {}
+
+    async def fake_process_chat_message(message, db, user_id):
+        captured["message"] = message
+        captured["user_id"] = user_id
+        return {"reply": "ok", "mode": "fallback"}
+
+    monkeypatch.setattr(chatbot, "process_chat_message", fake_process_chat_message)
+    response = client.post(
+        "/api/chat/",
+        json={"message": "hello", "user_id": "another-user"},
+    )
+
+    assert response.status_code == 200
+    assert captured == {"message": "hello", "user_id": "demo_user"}
