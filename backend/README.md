@@ -23,6 +23,10 @@ This is the FastAPI backend for [TASKAI](https://github.com/nightowl0487-a11y/TA
 | GET | `/api/stats/dashboard` | Dashboard stats |
 | GET | `/api/history/` | Activity log |
 
+## Security limitation
+
+This backend currently runs as a shared portfolio demo. It does not enforce user authentication or tenant isolation; all task data uses the shared `demo_user`. The frontend login is not an API security boundary. Do not store private or confidential data or expose this service as a multi-user production application.
+
 ## Environment Variables
 
 Set these as **Secrets** in your Hugging Face Space settings:
