@@ -157,7 +157,7 @@ Run frontend checks:
     npm run lint
     npm run build
 
-GitHub Actions has completed the current PR checks successfully: backend syntax checks and API tests passed (**5 passed, 6 deprecation warnings**); frontend lint and Next.js production build passed. The npm audit reported **0 known vulnerabilities**. The lint step still reports non-blocking warnings, including unused imports, state updates triggered from effects, and `Date.now()` use in the chatbot; npm also reports peer-dependency warnings because ESLint 10 exceeds the peer range declared by several Next.js ESLint plugins. These are quality follow-ups, not test/build failures.
+GitHub Actions has completed the current PR checks successfully: backend syntax checks and API tests passed (**6 passed, 6 deprecation warnings**); frontend lint and Next.js production build passed. The npm audit reported **0 known vulnerabilities**. The lint step still reports non-blocking warnings, including unused imports, state updates triggered from effects, and `Date.now()` use in the chatbot; npm also reports peer-dependency warnings because ESLint 10 exceeds the peer range declared by several Next.js ESLint plugins. These are quality follow-ups, not test/build failures.
 
 ## Security and production considerations
 
@@ -165,7 +165,7 @@ GitHub Actions has completed the current PR checks successfully: backend syntax 
 - The login page is only a client-side demo gate and does not protect direct API requests.
 - Configure a strong secret and restrict CORS to known frontend origins.
 - Validate task and chat inputs on the server.
-- Apply request size limits and rate limits to AI-backed endpoints.
+- The resume upload endpoint rejects PDF files larger than 10 MB; apply request size limits and rate limits to AI-backed endpoints as well.
 - Avoid logging secrets or private task content.
 - Use a managed database and migrations for persistent production deployments.
 - Review authorization and user-data isolation before allowing multiple real users.
