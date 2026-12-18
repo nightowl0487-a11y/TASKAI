@@ -66,6 +66,7 @@ The browser sends requests to the same-origin /api path. Next.js rewrites those 
     │   ├── app/                   # Next.js App Router pages
     │   ├── components/
     │   ├── lib/
+    │   ├── eslint.config.mjs
     │   └── package.json
     ├── specs/
     ├── architecture.png
