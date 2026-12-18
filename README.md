@@ -1,4 +1,4 @@
-# 🚀 TaskAI – AI-Powered Task Manager complete
+# 🚀 TaskAI – AI-Powered Task Manager built by "Lucas Ong"
 
 > A professional full-stack task management application with an AI chatbot, smart suggestions, and a beautiful dark dashboard. Built by **Lucas Ong**.
 
