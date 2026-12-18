@@ -45,3 +45,36 @@ jobs:
           node -e "const report = require('./npm-audit.json'); for (const [name, item] of Object.entries(report.vulnerabilities || {})) console.log(JSON.stringify({name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable}));"
       - run: npm run lint
       - run: npm run build
+
+  dependency-remediation-preview:
+    name: Preview safe frontend dependency updates
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install current lockfile
+        run: npm ci
+      - name: Upgrade Next.js to the patched 14.2 release and apply safe npm fixes
+        run: |
+          npm install next@14.2.35 --save-exact
+          npm audit fix || true
+      - name: Verify dependency update
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const report = require('./npm-audit.json'); console.log(JSON.stringify(report.metadata?.vulnerabilities || {}));"
+          npm run lint
+          npm run build
+      - name: Upload updated dependency manifests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskai-dependency-preview
+          path: |
+            frontend/package.json
+            frontend/package-lock.json
+          if-no-files-found: error
