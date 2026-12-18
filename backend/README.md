@@ -9,7 +9,7 @@ pinned: false
 
 # TaskAI — FastAPI Backend
 
-This is the FastAPI backend for [TaskAI](https://github.com/zohair-azmat-ai/Ai-Task-Manager-Zohair), an AI-powered task manager.
+This is the FastAPI backend for [TASKAI](https://github.com/nightowl0487-a11y/TASKAI), an AI-powered task manager.
 
 ## Endpoints
 
@@ -22,6 +22,10 @@ This is the FastAPI backend for [TaskAI](https://github.com/zohair-azmat-ai/Ai-T
 | POST | `/api/chat/` | AI Chatbot |
 | GET | `/api/stats/dashboard` | Dashboard stats |
 | GET | `/api/history/` | Activity log |
+
+## Security limitation
+
+This backend currently runs as a shared portfolio demo. It does not enforce user authentication or tenant isolation; all task data uses the shared `demo_user`. The frontend login is not an API security boundary. Do not store private or confidential data or expose this service as a multi-user production application.
 
 ## Environment Variables
 
