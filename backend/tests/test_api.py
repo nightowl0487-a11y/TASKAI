@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 def create_task(client, **overrides):
     payload = {
         "title": "Prepare release notes",
@@ -129,3 +131,26 @@ def test_production_demo_requires_explicit_opt_in(monkeypatch):
     monkeypatch.setenv("ALLOW_INSECURE_DEMO_IN_PRODUCTION", "true")
 
     validate_deployment_mode()
+
+
+
+def test_date_based_suggestions_and_chat_handle_sqlite_naive_datetimes(client, monkeypatch):
+    from app.services import ai_service
+
+    due_today = datetime.now(timezone.utc).replace(
+        tzinfo=None, hour=23, minute=59, second=59, microsecond=0
+    )
+    created = create_task(client, due_date=due_today.isoformat())
+    assert created.status_code == 201
+
+    suggestions = client.get("/api/stats/suggestions")
+    assert suggestions.status_code == 200
+    assert any(item["type"] == "priority" for item in suggestions.json())
+    assert any("Due Today" in item["title"] for item in suggestions.json())
+
+    # Exercise the rule-based path without depending on an external API key.
+    monkeypatch.setattr(ai_service, "OPENAI_API_KEY", "")
+    chat = client.post("/api/chat/", json={"message": "what should I do today?"})
+    assert chat.status_code == 200
+    assert chat.json()["action"] == "suggestions"
+    assert "Due Today" in chat.json()["reply"]
