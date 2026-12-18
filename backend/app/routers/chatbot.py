@@ -24,9 +24,11 @@ async def chat(message: ChatMessage, db: Session = Depends(get_db)):
     - "what should I do today?"
     - "delete meeting task"
     """
+    # This application currently has demo-only, shared-user behavior.
+    # Never trust a caller-supplied user_id to select another user's data.
     result = await process_chat_message(
         message=message.message,
         db=db,
-        user_id=message.user_id,
+        user_id="demo_user",
     )
     return ChatResponse(**result)
