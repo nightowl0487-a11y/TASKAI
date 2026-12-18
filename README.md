@@ -1,6 +1,6 @@
-# 🚀 TaskAI – AI-Powered Task Manager  perfect!!!
+# 🚀 TaskAI – AI-Powered Task Manager complete
 
-> A professional full-stack task management application with an AI chatbot, smart suggestions, and a beautiful dark dashboard. Built by **Zohair Azmat**.
+> A professional full-stack task management application with an AI chatbot, smart suggestions, and a beautiful dark dashboard. Built by **Lucas Ong**.
 
 ✅ **Live Full-Stack AI Task Manager deployed on Vercel + Hugging Face Spaces**
 
@@ -259,7 +259,7 @@ Open `http://localhost:3000` and log in with `demo@taskai.com` / `demo123`.
 
 ---
 
-**Zohair Azmat**
+**Lucas Ong**
 Full-Stack Developer & AI Enthusiast
 
 🔗 GitHub: [github.com/zohair-azmat-ai](https://github.com/zohair-azmat-ai)
