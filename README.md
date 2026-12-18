@@ -162,7 +162,7 @@ GitHub Actions has completed the current PR checks successfully: backend syntax 
 ## Security and production considerations
 
 - Demo session behavior is not server-enforced authentication; the backend currently uses one shared `demo_user` for task and analytics endpoints.
-- The login page is only a client-side demo gate and does not protect direct API requests.
+- The login page is only a client-side demo gate and does not protect direct API requests. The backend refuses `APP_ENV=production` by default because server-side authentication and tenant isolation are not implemented. The `ALLOW_INSECURE_DEMO_IN_PRODUCTION=true` override is strictly for isolated, non-confidential portfolio demos and does not make the application suitable for real customer data.
 - Configure a strong secret and restrict CORS to known frontend origins.
 - Validate task and chat inputs on the server.
 - The resume upload endpoint rejects PDF files larger than 10 MB; apply request size limits and rate limits to AI-backed endpoints as well.

@@ -109,3 +109,23 @@ def test_chat_ignores_caller_supplied_user_id(client, monkeypatch):
 
     assert response.status_code == 200
     assert captured == {"message": "hello", "user_id": "demo_user"}
+
+
+def test_production_startup_fails_closed_without_explicit_demo_opt_in(monkeypatch):
+    import pytest
+    from app.main import validate_deployment_mode
+
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("ALLOW_INSECURE_DEMO_IN_PRODUCTION", raising=False)
+
+    with pytest.raises(RuntimeError, match="no server-side authentication or tenant isolation"):
+        validate_deployment_mode()
+
+
+def test_production_demo_requires_explicit_opt_in(monkeypatch):
+    from app.main import validate_deployment_mode
+
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("ALLOW_INSECURE_DEMO_IN_PRODUCTION", "true")
+
+    validate_deployment_mode()

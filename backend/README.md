@@ -25,7 +25,7 @@ This is the FastAPI backend for [TASKAI](https://github.com/nightowl0487-a11y/TA
 
 ## Security limitation
 
-This backend currently runs as a shared portfolio demo. It does not enforce user authentication or tenant isolation; all task data uses the shared `demo_user`. The frontend login is not an API security boundary. Do not store private or confidential data or expose this service as a multi-user production application.
+This backend currently runs as a shared portfolio demo. It does not enforce user authentication or tenant isolation; all task data uses the shared `demo_user`. The frontend login is not an API security boundary. Do not store private or confidential data or expose this service as a multi-user production application. The backend now refuses to start with `APP_ENV=production` unless `ALLOW_INSECURE_DEMO_IN_PRODUCTION=true` is explicitly set. That override is only for an isolated, non-confidential portfolio demo; it does not make the service production-secure.
 
 ## Environment Variables
 
@@ -36,6 +36,8 @@ Set these as **Secrets** in your Hugging Face Space settings:
 | `OPENAI_API_KEY` | Optional | Enables GPT responses (falls back to rule engine if not set) |
 | `FRONTEND_URL` | Recommended | Your Vercel frontend URL for CORS (e.g. `https://your-app.vercel.app`) |
 | `SECRET_KEY` | Recommended | A random secret string |
+| `APP_ENV` | Yes | Keep `development` for the current shared-user demo |
+| `ALLOW_INSECURE_DEMO_IN_PRODUCTION` | No | Explicitly opt in only for an isolated, non-confidential demo; never for customer data |
 
 ## Deployment
 
