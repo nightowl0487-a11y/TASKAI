@@ -48,3 +48,49 @@ jobs:
         run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run build
+
+  docker-runtime:
+    name: Docker container runtime smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build backend image
+        run: docker build -t taskai-backend ./backend
+      - name: Start API container and verify health and database
+        run: |
+          set -e
+          docker volume create taskai-runtime-data
+          cleanup() {
+            docker rm -f taskai-runtime-api >/dev/null 2>&1 || true
+            docker volume rm taskai-runtime-data >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker run -d --name taskai-runtime-api -p 7860:7860 \
+            -e APP_ENV=development \
+            -e DATABASE_URL=sqlite:////app/data/tasks.db \
+            -v taskai-runtime-data:/app/data \
+            taskai-backend
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:7860/health >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker logs taskai-runtime-api
+            exit 1
+          fi
+          docker exec taskai-runtime-api python -c "import sqlite3; c=sqlite3.connect('/app/data/tasks.db'); names={r[0] for r in c.execute(\"SELECT name FROM sqlite_master WHERE type='table'\")}; assert {'task', 'activitylog'} <= names, names"
+          docker restart taskai-runtime-api
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:7860/health >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+          docker exec taskai-runtime-api test -s /app/data/tasks.db
