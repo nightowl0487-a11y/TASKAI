@@ -9,7 +9,7 @@ pinned: false
 
 # TaskAI — FastAPI Backend
 
-This is the FastAPI backend for [TaskAI](https://github.com/zohair-azmat-ai/Ai-Task-Manager-Zohair), an AI-powered task manager.
+This is the FastAPI backend for [TASKAI](https://github.com/nightowl0487-a11y/TASKAI), an AI-powered task manager.
 
 ## Endpoints
 
