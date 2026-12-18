@@ -22,6 +22,19 @@ else:
         url.strip() for url in _frontend_env.split(",")
     } | {"http://localhost:3000", "http://127.0.0.1:3000"})
 
+def validate_deployment_mode() -> None:
+    """Refuse production startup while this shared-user demo has no API auth."""
+    app_env = os.getenv("APP_ENV", "development").strip().lower()
+    allow_insecure_demo = os.getenv("ALLOW_INSECURE_DEMO_IN_PRODUCTION", "false").strip().lower() == "true"
+    if app_env == "production" and not allow_insecure_demo:
+        raise RuntimeError(
+            "Unsafe production configuration: TASKAI currently has no server-side "
+            "authentication or tenant isolation. Use APP_ENV=development for local/demo "
+            "use, or explicitly set ALLOW_INSECURE_DEMO_IN_PRODUCTION=true only for "
+            "an isolated, non-confidential portfolio demo."
+        )
+
+
 app = FastAPI(
     title="AI Task Manager API",
     description="Backend API for the AI-powered Task Manager by Zohair Azmat",
@@ -48,7 +61,8 @@ app.include_router(history.router, prefix="/api")
 
 @app.on_event("startup")
 async def on_startup():
-    """Initialize the database on startup."""
+    """Initialize the database on startup after validating deployment safety."""
+    validate_deployment_mode()
     init_db()
     print("Database initialized")
     print("AI Task Manager API running")
