@@ -61,7 +61,7 @@ jobs:
         run: npm ci
       - name: Upgrade Next.js to the patched 14.2 release and apply safe npm fixes
         run: |
-          npm install next@14.2.35 --save-exact
+          npm install next@14.2.35 eslint-config-next@14.2.35 --save-exact
           npm audit fix || true
       - name: Verify dependency update
         run: |
