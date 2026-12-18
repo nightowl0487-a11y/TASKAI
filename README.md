@@ -58,6 +58,8 @@ The browser sends requests to the same-origin /api path. Next.js rewrites those 
     │   │   ├── database.py        # Database setup
     │   │   └── routers/           # Tasks, chatbot, stats, history
     │   ├── requirements.txt
+    │   ├── requirements-dev.txt
+    │   ├── tests/
     │   ├── Dockerfile
     │   └── .env.example
     ├── frontend/
@@ -137,7 +139,22 @@ The backend includes a Dockerfile. A repository-level Compose file is not curren
 
 ## Testing and quality
 
-A unified test command is not currently documented in the repository root. Before release, add automated tests for task lifecycle behavior, chatbot fallback behavior, statistics calculations, and history records. Add CI for backend tests and frontend lint, type-check, and build checks on every pull request.
+Backend API tests cover health checks, task creation/listing/filtering, task updates and completion, deletion, dashboard statistics, activity history, validation, and missing-task responses.
+
+Run backend tests:
+
+    cd backend
+    pip install -r requirements-dev.txt
+    python -m pytest -q
+
+Run frontend checks:
+
+    cd frontend
+    npm ci
+    npm run lint
+    npm run build
+
+GitHub Actions runs backend tests and Python syntax checks alongside frontend lint/build checks on pull requests.
 
 ## Security and production considerations
 
@@ -153,8 +170,6 @@ A unified test command is not currently documented in the repository root. Befor
 
 - Introduce server-side authentication and per-user task ownership.
 - Add database migrations and production database configuration.
-- Add automated backend and frontend tests.
-- Add CI workflows and reproducible deployment documentation.
 - Add a privacy-safe demo video and screenshots after the live demo is verified.
 
 ## License
