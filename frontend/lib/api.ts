@@ -66,10 +66,7 @@ export const deleteTask = async (id: number): Promise<void> => {
 // ─── Chatbot ──────────────────────────────────────────────────────────────────
 
 export const sendChatMessage = async (message: string): Promise<ChatResponse> => {
-  const { data } = await api.post<ChatResponse>("/chat/", {
-    message,
-    user_id: "demo_user",
-  });
+  const { data } = await api.post<ChatResponse>("/chat/", { message });
   return data;
 };
 
