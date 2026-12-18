@@ -155,7 +155,7 @@ Run frontend checks:
     npm run lint
     npm run build
 
-A GitHub Actions workflow is included in this branch for backend tests and Python syntax checks alongside frontend lint/build checks. The workflow is not yet present on `main`, so it cannot validate this PR until it is merged into the default branch; no CI result is claimed here. The workflow also reports npm dependency advisories when it runs; the current PR has no completed audit result to report.
+GitHub Actions has completed the current PR checks successfully: backend syntax checks and API tests passed, and frontend lint/build passed. The workflow also reports npm dependency advisories; review the workflow log for the exact advisory output.
 
 ## Security and production considerations
 
