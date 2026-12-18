@@ -155,7 +155,7 @@ Run frontend checks:
     npm run lint
     npm run build
 
-GitHub Actions runs backend tests and Python syntax checks alongside frontend lint/build checks on pull requests. The dependency update was validated on Next.js 16.5.3 / React 19.2.2; the resulting frontend dependency audit reported zero vulnerabilities.
+A GitHub Actions workflow is included in this branch for backend tests and Python syntax checks alongside frontend lint/build checks. The workflow is not yet present on `main`, so it cannot validate this PR until it is merged into the default branch; no CI result is claimed here. The workflow also reports npm dependency advisories when it runs; the current PR has no completed audit result to report.
 
 ## Security and production considerations
 
