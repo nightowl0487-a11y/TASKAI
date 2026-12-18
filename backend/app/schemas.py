@@ -65,7 +65,6 @@ class TaskResponse(BaseModel):
 
 class ChatMessage(BaseModel):
     message: str = Field(..., min_length=1, max_length=1000)
-    user_id: str = "demo_user"
 
 
 class ChatResponse(BaseModel):
