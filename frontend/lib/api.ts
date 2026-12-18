@@ -15,11 +15,9 @@ import type {
   FilterState,
 } from "@/types";
 
-// NEXT_PUBLIC_API_URL must be set in Vercel env vars before deploying.
-// Local dev: set in frontend/.env.local
-// Production: set in Vercel → Project Settings → Environment Variables
-//   NEXT_PUBLIC_API_URL=https://zohairazmat-ai-task-manager-backend.hf.space
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000") + "/api";
+// Browser requests stay same-origin. Next.js rewrites /api/* to BACKEND_URL
+// on the server, so the backend host is not exposed in the browser bundle.
+const BASE_URL = "/api";
 
 const api = axios.create({
   baseURL: BASE_URL,
