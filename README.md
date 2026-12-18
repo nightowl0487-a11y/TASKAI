@@ -31,13 +31,13 @@ TASKAI combines everyday task tracking with a conversational assistant. The web 
 
 ## Architecture
 
-    Next.js browser application
-             |
-             v
-       Frontend API client
-             | HTTP
-             v
-       FastAPI application
+    Browser
+       |
+       v
+    Next.js application
+       | same-origin /api/* rewrite
+       v
+    FastAPI application
          ├── /api/tasks
          ├── /api/chat
          ├── /api/stats
@@ -47,7 +47,7 @@ TASKAI combines everyday task tracking with a conversational assistant. The web 
        SQLAlchemy database
        (SQLite by default; DATABASE_URL configurable)
 
-The backend initializes its database at application startup. CORS origins are configured through FRONTEND_URL and include local development origins.
+The browser sends requests to the same-origin /api path. Next.js rewrites those requests to the FastAPI service using the server-side BACKEND_URL setting, so the backend hostname is not embedded in the browser bundle. The backend initializes its database at application startup. CORS origins are configured through FRONTEND_URL and include local development origins.
 
 ## Repository layout
 
