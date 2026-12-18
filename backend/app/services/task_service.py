@@ -134,7 +134,8 @@ def delete_task(db: Session, task_id: int, user_id: str = "demo_user") -> bool:
 
 
 def get_overdue_tasks(db: Session, user_id: str = "demo_user") -> List[Task]:
-    now = datetime.now(timezone.utc)
+    # The Task.due_date column is timezone-naive; compare in UTC-naive form.
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     return (
         db.query(Task)
         .filter(

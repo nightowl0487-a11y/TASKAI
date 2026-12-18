@@ -71,7 +71,8 @@ def get_smart_suggestions(db: Session = Depends(get_db)):
     pending = [t for t in all_tasks if t.status == "pending"]
     completed = [t for t in all_tasks if t.status == "completed"]
 
-    now = datetime.now(timezone.utc)
+    # Task.due_date is stored in a timezone-naive DateTime column (UTC convention).
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     today_end = now.replace(hour=23, minute=59, second=59)
 
     # Overdue warning
