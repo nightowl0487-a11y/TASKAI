@@ -82,7 +82,7 @@ jobs:
             docker logs taskai-runtime-api
             exit 1
           fi
-          docker exec taskai-runtime-api python -c "import sqlite3; c=sqlite3.connect('/app/data/tasks.db'); names={r[0] for r in c.execute(\"SELECT name FROM sqlite_master WHERE type='table'\")}; assert {'task', 'activitylog'} <= names, names"
+          docker exec taskai-runtime-api python -c "import sqlite3; c=sqlite3.connect('/app/data/tasks.db'); names={r[0] for r in c.execute(\"SELECT name FROM sqlite_master WHERE type='table'\")}; assert {'tasks', 'activity_logs'} <= names, names"
           docker restart taskai-runtime-api
           ready=0
           for attempt in $(seq 1 30); do
