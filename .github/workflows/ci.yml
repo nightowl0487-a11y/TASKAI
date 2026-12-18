@@ -48,6 +48,7 @@ jobs:
 
   dependency-remediation-preview:
     name: Preview safe frontend dependency updates
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
