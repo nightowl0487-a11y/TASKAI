@@ -20,7 +20,7 @@ TASKAI combines everyday task tracking with a conversational assistant. The web 
 
 | Layer | Technologies |
 |---|---|
-| Frontend | Next.js 14, React 18, TypeScript |
+| Frontend | Next.js 16.5, React 19, TypeScript |
 | Styling | Tailwind CSS 3 |
 | UI utilities | Lucide React, clsx, tailwind-merge |
 | HTTP client | Axios |
@@ -74,7 +74,7 @@ The browser sends requests to the same-origin /api path. Next.js rewrites those 
 ## Prerequisites
 
 - Python 3.10 or newer.
-- Node.js 20 or newer.
+- Node.js 22 or newer (the CI pipeline uses Node 22).
 - npm.
 - OpenAI API key only if enabling the hosted LLM path.
 
@@ -154,7 +154,7 @@ Run frontend checks:
     npm run lint
     npm run build
 
-GitHub Actions runs backend tests and Python syntax checks alongside frontend lint/build checks on pull requests.
+GitHub Actions runs backend tests and Python syntax checks alongside frontend lint/build checks on pull requests. The dependency update was validated on Next.js 16.5.3 / React 19.2.2; the resulting frontend dependency audit reported zero vulnerabilities.
 
 ## Security and production considerations
 
