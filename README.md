@@ -6,7 +6,7 @@
 
 TASKAI combines everyday task tracking with a conversational assistant. The web application provides task management and dashboard workflows, while the API exposes task, chat, statistics, and activity-history endpoints. The backend accepts an optional OpenAI API key; project documentation describes a rule-based fallback when no key is configured.
 
-**Portfolio demo:** The repository contains demo-oriented authentication/session behavior. Do not treat it as a production identity or authorization system without a security review.
+**Portfolio demo and shared data:** The login is a browser-only demo gate, not server-enforced authentication. All visitors use the same backend `demo_user`; tasks, chatbot actions, dashboard statistics, and activity history are shared. The API is publicly callable and does not provide tenant isolation. Do not deploy this demo with private or confidential data or treat the login screen as an access-control boundary.
 
 ## Capabilities
 
@@ -161,7 +161,8 @@ GitHub Actions has completed the current PR checks successfully: backend syntax 
 
 ## Security and production considerations
 
-- Demo session behavior is not equivalent to server-enforced user authentication.
+- Demo session behavior is not server-enforced authentication; the backend currently uses one shared `demo_user` for task and analytics endpoints.
+- The login page is only a client-side demo gate and does not protect direct API requests.
 - Configure a strong secret and restrict CORS to known frontend origins.
 - Validate task and chat inputs on the server.
 - Apply request size limits and rate limits to AI-backed endpoints.
