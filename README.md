@@ -155,7 +155,7 @@ Run frontend checks:
     npm run lint
     npm run build
 
-GitHub Actions has completed the current PR checks successfully: backend syntax checks and API tests passed, and frontend lint/build passed. The workflow also reports npm dependency advisories; review the workflow log for the exact advisory output.
+GitHub Actions has completed the current PR checks successfully: backend syntax checks and API tests passed (**5 passed, 6 deprecation warnings**); frontend lint and Next.js production build passed. The npm audit reported **0 known vulnerabilities**. The lint step still reports non-blocking warnings, including unused imports, state updates triggered from effects, and `Date.now()` use in the chatbot; npm also reports peer-dependency warnings because ESLint 10 exceeds the peer range declared by several Next.js ESLint plugins. These are quality follow-ups, not test/build failures.
 
 ## Security and production considerations
 
