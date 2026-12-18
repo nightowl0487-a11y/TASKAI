@@ -110,13 +110,13 @@ API URLs:
 
 ### Start the frontend
 
-In a separate terminal:
+In a separate terminal, copy frontend/.env.example to frontend/.env.local and set BACKEND_URL to the backend address (default: http://127.0.0.1:8000):
 
     cd frontend
     npm ci
     npm run dev
 
-Open http://localhost:3000.
+Open http://localhost:3000. The browser calls the same-origin /api path; Next.js rewrites requests to the server-side BACKEND_URL. Set BACKEND_URL in the Vercel project environment for deployment.
 
 ## API overview
 
