@@ -178,7 +178,8 @@ def rule_based_response(message: str, db: Session, user_id: str = "demo_user") -
     # ─── TODAY'S SUGGESTIONS ──────────────────────────────────────────────────
     if any(p in msg for p in ["what should i do", "today's tasks", "suggest", "what to do", "plan today", "my schedule"]):
         from datetime import timezone
-        now = datetime.now(timezone.utc)
+        # Task.due_date uses a timezone-naive DateTime column (UTC convention).
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
         today_end = now.replace(hour=23, minute=59, second=59)
 
         overdue = task_service.get_overdue_tasks(db, user_id)
