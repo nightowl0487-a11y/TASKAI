@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 def create_task(client, **overrides):
     payload = {
         "title": "Prepare release notes",
@@ -129,3 +131,65 @@ def test_production_demo_requires_explicit_opt_in(monkeypatch):
     monkeypatch.setenv("ALLOW_INSECURE_DEMO_IN_PRODUCTION", "true")
 
     validate_deployment_mode()
+
+
+
+def test_date_based_suggestions_and_chat_handle_sqlite_naive_datetimes(client, monkeypatch):
+    from app.services import ai_service
+
+    due_today = datetime.now(timezone.utc).replace(
+        tzinfo=None, hour=23, minute=59, second=59, microsecond=0
+    )
+    created = create_task(client, due_date=due_today.isoformat())
+    assert created.status_code == 201
+
+    suggestions = client.get("/api/stats/suggestions")
+    assert suggestions.status_code == 200
+    assert any(item["type"] == "priority" for item in suggestions.json())
+    assert any("Due Today" in item["title"] for item in suggestions.json())
+
+    # Exercise the rule-based path without depending on an external API key.
+    monkeypatch.setattr(ai_service, "OPENAI_API_KEY", "")
+    chat = client.post("/api/chat/", json={"message": "what should I do today?"})
+    assert chat.status_code == 200
+    assert chat.json()["action"] == "suggestions"
+    assert "Due Today" in chat.json()["reply"]
+
+
+def test_task_creation_rolls_back_when_activity_logging_fails(client, monkeypatch):
+    import pytest
+    from app.services import task_service
+
+    def fail_activity(*args, **kwargs):
+        raise RuntimeError("simulated activity log failure")
+
+    monkeypatch.setattr(task_service, "log_activity", fail_activity)
+
+    with pytest.raises(RuntimeError, match="simulated activity log failure"):
+        create_task(client)
+
+    assert client.get("/api/tasks/").json() == []
+    assert client.get("/api/history/").json() == []
+
+
+def test_task_update_rolls_back_when_activity_logging_fails(client, monkeypatch):
+    import pytest
+    from app.services import task_service
+
+    created = create_task(client)
+    task_id = created.json()["id"]
+
+    def fail_activity(*args, **kwargs):
+        raise RuntimeError("simulated activity log failure")
+
+    monkeypatch.setattr(task_service, "log_activity", fail_activity)
+
+    with pytest.raises(RuntimeError, match="simulated activity log failure"):
+        client.put(f"/api/tasks/{task_id}", json={"title": "Must not persist"})
+
+    current = client.get(f"/api/tasks/{task_id}")
+    assert current.status_code == 200
+    assert current.json()["title"] == "Prepare release notes"
+    history = client.get("/api/history/").json()
+    assert len(history) == 1
+    assert history[0]["action"] == "created"

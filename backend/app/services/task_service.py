@@ -20,7 +20,6 @@ def log_activity(db: Session, action: str, task: Task, details: str = None):
         user_id=task.user_id,
     )
     db.add(entry)
-    db.commit()
 
 
 def create_task(db: Session, task_data: TaskCreate, user_id: str = "demo_user") -> Task:
@@ -36,9 +35,10 @@ def create_task(db: Session, task_data: TaskCreate, user_id: str = "demo_user") 
         user_id=user_id,
     )
     db.add(task)
+    db.flush()  # Assign the task ID before creating its activity entry.
+    log_activity(db, "created", task, f"Task '{task.title}' was created")
     db.commit()
     db.refresh(task)
-    log_activity(db, "created", task, f"Task '{task.title}' was created")
     return task
 
 
@@ -105,11 +105,10 @@ def update_task(db: Session, task_id: int, task_data: TaskUpdate, user_id: str =
         setattr(task, key, value)
 
     task.updated_at = datetime.now(timezone.utc)
-    db.commit()
-    db.refresh(task)
-
     action = "completed" if task.status == "completed" else "updated"
     log_activity(db, action, task, f"Task '{task.title}' was {action}")
+    db.commit()
+    db.refresh(task)
     return task
 
 
@@ -134,7 +133,8 @@ def delete_task(db: Session, task_id: int, user_id: str = "demo_user") -> bool:
 
 
 def get_overdue_tasks(db: Session, user_id: str = "demo_user") -> List[Task]:
-    now = datetime.now(timezone.utc)
+    # The Task.due_date column is timezone-naive; compare in UTC-naive form.
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     return (
         db.query(Task)
         .filter(
