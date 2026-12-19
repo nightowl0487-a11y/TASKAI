@@ -154,3 +154,42 @@ def test_date_based_suggestions_and_chat_handle_sqlite_naive_datetimes(client, m
     assert chat.status_code == 200
     assert chat.json()["action"] == "suggestions"
     assert "Due Today" in chat.json()["reply"]
+
+
+def test_task_creation_rolls_back_when_activity_logging_fails(client, monkeypatch):
+    import pytest
+    from app.services import task_service
+
+    def fail_activity(*args, **kwargs):
+        raise RuntimeError("simulated activity log failure")
+
+    monkeypatch.setattr(task_service, "log_activity", fail_activity)
+
+    with pytest.raises(RuntimeError, match="simulated activity log failure"):
+        create_task(client)
+
+    assert client.get("/api/tasks/").json() == []
+    assert client.get("/api/history/").json() == []
+
+
+def test_task_update_rolls_back_when_activity_logging_fails(client, monkeypatch):
+    import pytest
+    from app.services import task_service
+
+    created = create_task(client)
+    task_id = created.json()["id"]
+
+    def fail_activity(*args, **kwargs):
+        raise RuntimeError("simulated activity log failure")
+
+    monkeypatch.setattr(task_service, "log_activity", fail_activity)
+
+    with pytest.raises(RuntimeError, match="simulated activity log failure"):
+        client.put(f"/api/tasks/{task_id}", json={"title": "Must not persist"})
+
+    current = client.get(f"/api/tasks/{task_id}")
+    assert current.status_code == 200
+    assert current.json()["title"] == "Prepare release notes"
+    history = client.get("/api/history/").json()
+    assert len(history) == 1
+    assert history[0]["action"] == "created"
