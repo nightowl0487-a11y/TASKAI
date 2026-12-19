@@ -85,11 +85,7 @@ jobs:
           docker exec taskai-runtime-api python -c "import sqlite3; c=sqlite3.connect('/app/data/tasks.db'); names={r[0] for r in c.execute(\"SELECT name FROM sqlite_master WHERE type='table'\")}; assert {'tasks', 'activity_logs'} <= names, names"
           docker exec taskai-runtime-api sh -c 'printf "%s" "taskai-volume-persistence-check" > /app/data/.ci-volume-persistence'
           docker rm -f taskai-runtime-api
-          docker run -d --name taskai-runtime-api -p 7860:7860 \\
-            -e APP_ENV=development \\
-            -e DATABASE_URL=sqlite:////app/data/tasks.db \\
-            -v taskai-runtime-data:/app/data \\
-            taskai-backend
+          docker run -d --name taskai-runtime-api -p 7860:7860 -e APP_ENV=development -e DATABASE_URL=sqlite:////app/data/tasks.db -v taskai-runtime-data:/app/data taskai-backend
           ready=0
           for attempt in $(seq 1 30); do
             if curl -fsS http://localhost:7860/health >/dev/null; then
